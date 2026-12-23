@@ -61,6 +61,14 @@ export class BeatSaberVRHub {
     this._bindEvents();
 
     this.refreshPanels();
+    this.resumeLoop();
+  }
+
+  pauseLoop() {
+    this.renderer.setAnimationLoop(null);
+  }
+
+  resumeLoop() {
     this.renderer.setAnimationLoop((t) => this._animate(t));
   }
 

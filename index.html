@@ -320,8 +320,46 @@
     let isQuest = false;
     let vrSession = null;
     let hub = null;
+    let activeSimRunner = null;
     let activeRoom = getSavedRoomCode();
     let headsetClient = null;
+    let lastSettingsMsg = null;
+
+    async function launchMRISimInVR() {
+      if (!hub || !vrSession) return false;
+      try {
+        if (activeSimRunner) {
+          activeSimRunner.dispose();
+          activeSimRunner = null;
+        }
+        hub.pauseLoop();
+        const { mountMRISimInSession } = await import('https://rileytechstudio.github.io/mri-sim-webxr/js/mri-sim-runner.js');
+        activeSimRunner = mountMRISimInSession({
+          container: hubCanvas,
+          renderer: hub.renderer,
+          assetBaseUrl: 'https://rileytechstudio.github.io/mri-sim-webxr',
+          headsetClient
+        });
+        if (lastSettingsMsg) {
+          activeSimRunner.handleCommand(lastSettingsMsg);
+        }
+        return true;
+      } catch (err) {
+        console.warn('In-VR sim launch failed, falling back to navigation:', err);
+        hub.resumeLoop();
+        return false;
+      }
+    }
+
+    function returnToVRHubStaging() {
+      if (activeSimRunner) {
+        activeSimRunner.dispose();
+        activeSimRunner = null;
+      }
+      if (hub && vrSession) {
+        hub.resumeLoop();
+      }
+    }
 
     function buildLaunchUrl(rawUrl) {
       if (!activeRoom) return rawUrl;
@@ -354,8 +392,23 @@
           }
         },
         onCommand: async (msg) => {
+          if (msg.type === 'settings') {
+            lastSettingsMsg = msg;
+          }
+          if (activeSimRunner && (msg.type === 'settings' || msg.type === 'action' || msg.type === 'sound')) {
+            activeSimRunner.handleCommand(msg);
+            return;
+          }
           if (msg.type === 'navigate' && msg.url) {
+            // Stay inside the active WebXR session when switching to MRI Prep Sim or returning to Hub!
             if (vrSession) {
+              if (msg.url.includes('mri-sim-webxr')) {
+                const ok = await launchMRISimInVR();
+                if (ok) return;
+              } else if (msg.url.includes('xr-edu-hub')) {
+                returnToVRHubStaging();
+                return;
+              }
               try { await vrSession.end(); } catch (_) {}
             }
             window.location.href = msg.url;
@@ -370,6 +423,10 @@
         hubCanvas.classList.remove('hidden');
         hub = new BeatSaberVRHub(hubCanvas, {
           onLaunchApp: async (app) => {
+            if (vrSession && app.id === 'mri') {
+              const ok = await launchMRISimInVR();
+              if (ok) return;
+            }
             if (vrSession) {
               try { await vrSession.end(); } catch (_) {}
             }
@@ -386,6 +443,10 @@
         optionalFeatures: ['local-floor', 'bounded-floor']
       });
       vrSession.addEventListener('end', () => {
+        if (activeSimRunner) {
+          activeSimRunner.dispose();
+          activeSimRunner = null;
+        }
         vrSession = null;
         hubCanvas.classList.add('hidden');
       });
