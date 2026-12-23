@@ -236,7 +236,7 @@
   <nav class="portal-bar" aria-label="Navigation">
     <a href="https://rileytechstudio.github.io/" class="portal-btn">Main Portal</a>
     <div class="bar-right">
-      <button id="btn-refresh-app" class="portal-btn" type="button" title="Clear cache and pull latest update">v1.9 • Refresh</button>
+      <button id="btn-refresh-app" class="portal-btn" type="button" title="Clear cache and pull latest update">v2.0 • Refresh</button>
       <button id="btn-switch-mode" class="portal-btn hidden" type="button">Change Mode</button>
       <button id="btn-install" class="portal-btn install-btn hidden" type="button">Install App</button>
       <button id="btn-enter-vr" class="portal-btn vr-btn hidden" type="button">Enter VR</button>
@@ -301,7 +301,7 @@
   </main>
 
   <footer id="version-blurb" style="text-align:center;margin-top:2rem;font-size:0.78rem;color:#94a3b8;">
-    v1.9 • Offline precache
+    v2.0 • Bed center &amp; X/Z nudge
   </footer>
 
   <script type="module">
@@ -340,7 +340,7 @@
           activeSimRunner = null;
         }
         hub.pauseLoop();
-        const { mountMRISimInSession } = await import('https://rileytechstudio.github.io/mri-sim-webxr/js/mri-sim-runner.js?v=30');
+        const { mountMRISimInSession } = await import('https://rileytechstudio.github.io/mri-sim-webxr/js/mri-sim-runner.js?v=32');
         activeSimRunner = mountMRISimInSession({
           container: hubCanvas,
           renderer: hub.renderer,
@@ -452,7 +452,7 @@
       hub.setStagingOnly(stagingOnly);
       hubCanvas.classList.remove('hidden');
       vrSession = await navigator.xr.requestSession('immersive-vr', {
-        optionalFeatures: ['local-floor', 'bounded-floor']
+        optionalFeatures: ['local-floor']
       });
       vrSession.addEventListener('end', () => {
         if (activeSimRunner) {

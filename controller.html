@@ -181,7 +181,7 @@
 <body>
   <div class="wrap">
     <header class="top-bar">
-      <h1>CCLS iPad Controller <small style="font-size:0.75rem;color:var(--accent);">v1.6</small></h1>
+      <h1>CCLS iPad Controller <small style="font-size:0.75rem;color:var(--accent);">v2.0</small></h1>
       <a href="./index.html" class="pill-link">Back to XR Hub</a>
     </header>
 
@@ -237,7 +237,15 @@
           <button id="btn-cmd-start" class="ctrl-btn primary" type="button">Slide In &amp; Start</button>
           <button id="btn-cmd-pause" class="ctrl-btn danger" type="button">Pause / Slide Out</button>
           <button id="btn-cmd-finish" class="ctrl-btn" type="button">Finish &amp; Sit Up</button>
-          <button id="btn-cmd-reset" class="ctrl-btn" type="button">Reset Headset View</button>
+          <button id="btn-cmd-reset" class="ctrl-btn" type="button">Center Head &amp; View</button>
+        </div>
+        <div class="btn-grid" style="margin-top: 4px;">
+          <button class="ctrl-btn" data-nudge="0,0,0.12" type="button">Bed Forward</button>
+          <button class="ctrl-btn" data-nudge="0,0,-0.12" type="button">Bed Back</button>
+          <button class="ctrl-btn" data-nudge="-0.12,0,0" type="button">Nudge Left</button>
+          <button class="ctrl-btn" data-nudge="0.12,0,0" type="button">Nudge Right</button>
+          <button class="ctrl-btn" data-nudge="0,0.1,0" type="button">Higher (+10cm)</button>
+          <button class="ctrl-btn" data-nudge="0,-0.1,0" type="button">Lower (-10cm)</button>
         </div>
         <div class="setting-row" style="margin-top: 4px;">
           <label for="cmd-sound">Trigger Sound:</label>
@@ -288,7 +296,7 @@
   </div>
 
   <footer style="text-align:center;margin-top:18px;font-size:0.78rem;color:var(--muted);">
-    v1.6 • Smooth VR return
+    v2.0 • Bed center &amp; X/Z nudge
   </footer>
 
   <script type="module">
@@ -383,6 +391,13 @@
     document.getElementById('btn-cmd-pause').addEventListener('click', () => host?.send({ type: 'action', action: 'pause' }));
     document.getElementById('btn-cmd-finish').addEventListener('click', () => host?.send({ type: 'action', action: 'finish' }));
     document.getElementById('btn-cmd-reset').addEventListener('click', () => host?.send({ type: 'action', action: 'resetView' }));
+
+    document.querySelectorAll('[data-nudge]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [dx, dy, dz] = btn.dataset.nudge.split(',').map(Number);
+        host?.send({ type: 'nudge', dx, dy, dz });
+      });
+    });
 
     cmdSound.addEventListener('change', () => {
       if (!cmdSound.value) return;
