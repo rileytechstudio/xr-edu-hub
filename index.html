@@ -236,7 +236,7 @@
   <nav class="portal-bar" aria-label="Navigation">
     <a href="https://rileytechstudio.github.io/" class="portal-btn">Main Portal</a>
     <div class="bar-right">
-      <button id="btn-refresh-app" class="portal-btn" type="button" title="Clear cache and pull latest update">v1.4 • Refresh</button>
+      <button id="btn-refresh-app" class="portal-btn" type="button" title="Clear cache and pull latest update">v1.5 • Refresh</button>
       <button id="btn-switch-mode" class="portal-btn hidden" type="button">Change Mode</button>
       <button id="btn-install" class="portal-btn install-btn hidden" type="button">Install App</button>
       <button id="btn-enter-vr" class="portal-btn vr-btn hidden" type="button">Enter VR</button>
@@ -301,8 +301,8 @@
   </main>
 
   <script type="module">
-    import { BeatSaberVRHub } from './js/vr-hub.js?v=14';
-    import { HeadsetClient, getSavedRoomCode, saveRoomCode, getSyncMode } from './js/remote-sync.js?v=14';
+    import { BeatSaberVRHub } from './js/vr-hub.js?v=15';
+    import { HeadsetClient, getSavedRoomCode, saveRoomCode, getSyncMode } from './js/remote-sync.js?v=15';
 
     const hubCanvas = document.getElementById('hub-canvas');
     const ipadChoices = document.getElementById('ipad-choices');
@@ -330,12 +330,13 @@
     async function launchMRISimInVR() {
       if (!hub || !vrSession) return false;
       try {
+        await hub.fadeTo(1);
         if (activeSimRunner) {
           activeSimRunner.dispose();
           activeSimRunner = null;
         }
         hub.pauseLoop();
-        const { mountMRISimInSession } = await import('https://rileytechstudio.github.io/mri-sim-webxr/js/mri-sim-runner.js');
+        const { mountMRISimInSession } = await import('https://rileytechstudio.github.io/mri-sim-webxr/js/mri-sim-runner.js?v=25');
         activeSimRunner = mountMRISimInSession({
           container: hubCanvas,
           renderer: hub.renderer,
@@ -350,17 +351,20 @@
         console.warn('In-VR sim launch failed, falling back to navigation:', err);
         headsetClient?.sendTelemetry({ sim: 'XR Hub', phaseLabel: 'Launch Error', stillness: err.message });
         hub.resumeLoop();
+        hub.fadeTo(0);
         return false;
       }
     }
 
-    function returnToVRHubStaging() {
+    async function returnToVRHubStaging() {
       if (activeSimRunner) {
+        await activeSimRunner.fadeOut?.();
         activeSimRunner.dispose();
         activeSimRunner = null;
       }
       if (hub && vrSession) {
         hub.resumeLoop();
+        hub.fadeTo(0);
       }
     }
 
@@ -409,7 +413,7 @@
                 const ok = await launchMRISimInVR();
                 if (ok) return;
               } else if (msg.url.includes('xr-edu-hub')) {
-                returnToVRHubStaging();
+                await returnToVRHubStaging();
                 return;
               }
               try { await vrSession.end(); } catch (_) {}

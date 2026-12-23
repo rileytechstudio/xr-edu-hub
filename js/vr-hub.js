@@ -58,6 +58,7 @@ export class BeatSaberVRHub {
     this._buildFloatingPanels();
     this._buildStagingSign();
     this._buildVRControllers();
+    this._buildFadeSphere();
     this._bindEvents();
 
     this.refreshPanels();
@@ -215,7 +216,7 @@ export class BeatSaberVRHub {
     this.stagingSign.position.set(0, 1.5, -2.4);
     this.stagingSign.visible = false;
     this.scene.add(this.stagingSign);
-    this.setStagingStatus('Paired with iPad (v1.4)', 'Waiting for your specialist to start...');
+    this.setStagingStatus('Paired with iPad (v1.5)', 'Waiting for your specialist to start...');
   }
 
   setStagingOnly(enabled) {
@@ -436,13 +437,56 @@ export class BeatSaberVRHub {
     });
   }
 
+  _buildFadeSphere() {
+    this._fadeAlpha = 0;
+    this._fadeTarget = 0;
+    this._fadeResolve = null;
+    this._fadeMat = new THREE.MeshBasicMaterial({
+      color: 0x000000,
+      transparent: true,
+      opacity: 0,
+      side: THREE.BackSide,
+      depthTest: false,
+      depthWrite: false
+    });
+    const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 16), this._fadeMat);
+    sphere.renderOrder = 9999;
+    this.camera.add(sphere);
+  }
+
+  fadeTo(targetAlpha) {
+    this._fadeTarget = targetAlpha;
+    return new Promise((resolve) => {
+      this._fadeResolve = resolve;
+      setTimeout(() => {
+        if (this._fadeResolve === resolve) {
+          this._fadeAlpha = targetAlpha;
+          this._fadeMat.opacity = targetAlpha;
+          this._fadeResolve = null;
+          resolve();
+        }
+      }, 420);
+    });
+  }
+
   _animate(time) {
     const t = time * 0.001;
     if (this.stars) {
       this.stars.rotation.z = Math.sin(t * 0.05) * 0.05;
     }
-    // Gentle Beat-Saber-style floating hover on the 3-panel menu
     this.menuGroup.position.y = 1.48 + Math.sin(t * 1.2) * 0.018;
+
+    if (Math.abs(this._fadeTarget - this._fadeAlpha) > 0.005) {
+      this._fadeAlpha += (this._fadeTarget - this._fadeAlpha) * 0.16;
+      this._fadeMat.opacity = this._fadeAlpha;
+    } else if (this._fadeResolve) {
+      this._fadeAlpha = this._fadeTarget;
+      this._fadeMat.opacity = this._fadeAlpha;
+      const r = this._fadeResolve;
+      this._fadeResolve = null;
+      r();
+    }
+
     this.renderer.render(this.scene, this.camera);
   }
 }
