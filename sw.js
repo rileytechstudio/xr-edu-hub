@@ -1,4 +1,4 @@
-const CACHE_NAME = 'xr-edu-hub-offline-v20';
+const CACHE_NAME = 'xr-edu-hub-offline-v21';
 const PRECACHE = [
   './',
   './index.html',

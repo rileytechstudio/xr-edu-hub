@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="CCLS XR Controller">
   <link rel="manifest" href="./manifest.webmanifest">
-  <title>CCLS iPad Controller — XR Hub</title>
+  <title>CCLS iPad Controller — XR EDU Hub</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -32,8 +32,10 @@
       font-family: var(--font);
     }
 
+    .hidden { display: none !important; }
+
     .wrap {
-      max-width: 900px;
+      max-width: 920px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -45,63 +47,34 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .top-bar h1 {
-      margin: 0;
-      font-size: 1.35rem;
+    .top-bar h1 { margin: 0; font-size: 1.25rem; }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .pill-link {
-      padding: 10px 16px;
+    .pill-btn {
+      padding: 9px 15px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--panel);
       color: var(--text);
       text-decoration: none;
       font-weight: 700;
-      font-size: 0.88rem;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .card h2 {
-      margin: 0;
-      font-size: 1rem;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .pair-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .room-code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 2rem;
-      font-weight: 900;
-      letter-spacing: 0.16em;
-      color: var(--success);
+      font-size: 0.85rem;
+      cursor: pointer;
     }
 
     .status-badge {
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       background: rgba(255, 255, 255, 0.08);
       color: var(--muted);
@@ -112,6 +85,115 @@
       color: var(--success);
     }
 
+    /* Step Indicator */
+    .step-bar {
+      display: flex;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .step-chip {
+      flex: 1;
+      text-align: center;
+      padding: 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .step-chip.active {
+      color: #06131c;
+      background: var(--accent);
+      border-color: transparent;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Page 1: Pair */
+    .pair-center {
+      text-align: center;
+      align-items: center;
+      padding: 28px 20px;
+    }
+
+    .room-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 3rem;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      color: var(--success);
+      margin: 6px 0;
+    }
+
+    /* Page 2: Scalable Sim Picker */
+    .search-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input, .ctrl-select {
+      font-family: var(--font);
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #1d2945;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .search-input { flex: 1; min-width: 180px; }
+
+    .sims-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .sim-tile {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 16px;
+      border-radius: 16px;
+      border: 2px solid rgba(56, 189, 248, 0.4);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(20, 184, 166, 0.12));
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .sim-tile strong { font-size: 1.1rem; }
+    .sim-tile span { font-size: 0.84rem; color: var(--muted); line-height: 1.35; }
+    .sim-tile .tag {
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    /* Page 3: Controls & Telemetry */
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -124,7 +206,7 @@
       gap: 10px;
     }
 
-    .ctrl-btn, .ctrl-select {
+    .ctrl-btn {
       font-family: var(--font);
       min-height: 46px;
       padding: 10px 14px;
@@ -141,8 +223,6 @@
     .ctrl-btn.primary { background: var(--success); color: #06131c; border-color: transparent; }
     .ctrl-btn.danger { background: var(--danger); color: #fff; border-color: transparent; }
     .ctrl-btn.accent { background: #2563eb; color: #fff; border-color: transparent; }
-
-    .ctrl-select { background: #1d2945; }
 
     .setting-row {
       display: flex;
@@ -176,136 +256,188 @@
       font-size: 0.9rem;
       color: var(--muted);
     }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="top-bar">
-      <h1>CCLS iPad Controller <small style="font-size:0.75rem;color:var(--accent);">v2.0</small></h1>
-      <a href="./index.html" class="pill-link">Back to XR Hub</a>
+      <h1>CCLS iPad Controller <small style="font-size:0.75rem;color:var(--accent);">v2.1</small></h1>
+      <div class="top-right">
+        <span id="conn-status" class="status-badge">Initializing...</span>
+        <a href="./index.html" class="pill-btn">Exit Controller</a>
+      </div>
     </header>
 
-    <!-- Pairing Card -->
-    <section class="card">
-      <h2>Headset Pairing</h2>
-      <div class="pair-row">
-        <div>
-          <div style="font-size: 0.8rem; color: var(--muted);">Enter this code on the Meta Quest XR Hub:</div>
-          <div id="room-code" class="room-code">----</div>
-        </div>
-        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-          <span id="conn-status" class="status-badge">Initializing...</span>
-          <select id="sync-mode" class="ctrl-select" aria-label="Connection Mode">
-            <option value="auto">Auto (Local P2P -> Cloud VM)</option>
-            <option value="cloud">Cloud VM Relay Only</option>
-          </select>
-          <button id="btn-new-code" class="ctrl-btn" type="button">New Code</button>
-        </div>
+    <!-- 3-Step Navigation Bar -->
+    <nav class="step-bar" aria-label="Controller Steps">
+      <div id="chip-pair" class="step-chip active">1. Pair Headset</div>
+      <div id="chip-sims" class="step-chip">2. Pick a Sim</div>
+      <div id="chip-controls" class="step-chip">3. Sim Controls</div>
+    </nav>
+
+    <!-- PAGE 1: PAIR HEADSET -->
+    <section id="page-pair" class="card pair-center">
+      <h2>Step 1 • Pair Meta Quest Headset</h2>
+      <p style="margin:0;color:var(--muted);max-width:420px;font-size:0.92rem;">
+        Open <strong>XR EDU Hub</strong> on the Meta Quest, choose <strong>Pair with iPad</strong>, and enter this 4-digit code:
+      </p>
+      <div id="room-code" class="room-code">----</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+        <select id="sync-mode" class="ctrl-select" aria-label="Connection Mode">
+          <option value="auto">Auto (Local P2P -> Cloud VM)</option>
+          <option value="cloud">Cloud VM Relay Only</option>
+        </select>
+        <button id="btn-new-code" class="ctrl-btn" type="button">New Code</button>
       </div>
+      <button id="btn-go-sims" class="ctrl-btn primary" style="min-width:240px;margin-top:6px;" type="button">
+        Continue to Sims →
+      </button>
     </section>
 
-    <!-- Live Headset Telemetry -->
-    <section class="card">
-      <h2>Live Headset Progress</h2>
-      <div class="telem-meta">
-        <strong id="telem-phase" style="color: var(--text);">Not in a sim yet</strong>
-        <span id="telem-stillness">--</span>
+    <!-- PAGE 2: PICK A SIM -->
+    <section id="page-sims" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h2>Step 2 • Choose an Experience to Launch</h2>
+        <button id="btn-back-pair" class="pill-btn" type="button">← Pairing</button>
       </div>
-      <div class="meter-track">
-        <div id="telem-bar" class="meter-fill"></div>
+
+      <div class="search-row">
+        <input id="sim-search" class="search-input" type="search" placeholder="Search sims (e.g. MRI, CT, IV)...">
+        <select id="sim-category" class="ctrl-select" aria-label="Filter Category">
+          <option value="All">All Categories</option>
+          <option value="Medical Prep">Medical Prep</option>
+          <option value="Calming">Calming</option>
+        </select>
       </div>
-      <div class="telem-meta">
-        <span id="telem-sim">Sim: --</span>
-        <span id="telem-timer">--</span>
-      </div>
+
+      <div id="sims-picker-grid" class="sims-picker-grid"></div>
     </section>
 
-    <div class="grid-2">
-      <!-- Launch / Switch XR Sim on Headset -->
+    <!-- PAGE 3: SIM CONTROLS & SETTINGS -->
+    <section id="page-controls" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <button id="btn-back-sims" class="pill-btn" type="button">← Pick Another Sim</button>
+        <button id="btn-return-hub" class="ctrl-btn" type="button">Return Quest to Staging</button>
+      </div>
+
+      <!-- Live Telemetry -->
       <section class="card">
-        <h2>Launch XR Sim on Headset</h2>
-        <div class="btn-grid">
-          <button class="ctrl-btn accent" data-launch="https://rileytechstudio.github.io/mri-sim-webxr/" type="button">MRI Prep Sim</button>
-          <button class="ctrl-btn" data-launch="https://rileytechstudio.github.io/xr-edu-hub/index.html" type="button">Return to XR Hub</button>
+        <h2>Live Headset Progress</h2>
+        <div class="telem-meta">
+          <strong id="telem-phase" style="color: var(--text);">Waiting to start</strong>
+          <span id="telem-stillness">--</span>
+        </div>
+        <div class="meter-track">
+          <div id="telem-bar" class="meter-fill"></div>
+        </div>
+        <div class="telem-meta">
+          <span id="telem-sim">Sim: MRI Prep Sim</span>
+          <span id="telem-timer">--</span>
         </div>
       </section>
 
-      <!-- Queue Events in MRI Sim -->
-      <section class="card">
-        <h2>Queue MRI Sim Events</h2>
-        <div class="btn-grid">
-          <button id="btn-cmd-start" class="ctrl-btn primary" type="button">Slide In &amp; Start</button>
-          <button id="btn-cmd-pause" class="ctrl-btn danger" type="button">Pause / Slide Out</button>
-          <button id="btn-cmd-finish" class="ctrl-btn" type="button">Finish &amp; Sit Up</button>
-          <button id="btn-cmd-reset" class="ctrl-btn" type="button">Center Head &amp; View</button>
-        </div>
-        <div class="btn-grid" style="margin-top: 4px;">
-          <button class="ctrl-btn" data-nudge="0,0,0.12" type="button">Bed Forward</button>
-          <button class="ctrl-btn" data-nudge="0,0,-0.12" type="button">Bed Back</button>
-          <button class="ctrl-btn" data-nudge="-0.12,0,0" type="button">Nudge Left</button>
-          <button class="ctrl-btn" data-nudge="0.12,0,0" type="button">Nudge Right</button>
-          <button class="ctrl-btn" data-nudge="0,0.1,0" type="button">Higher (+10cm)</button>
-          <button class="ctrl-btn" data-nudge="0,-0.1,0" type="button">Lower (-10cm)</button>
-        </div>
-        <div class="setting-row" style="margin-top: 4px;">
-          <label for="cmd-sound">Trigger Sound:</label>
-          <select id="cmd-sound" class="ctrl-select">
-            <option value="">-- Pick Sound --</option>
-            <option value="off">Quiet</option>
-            <option value="idle">Gentle Fan</option>
-            <option value="knock">Knocking</option>
-            <option value="woodpecker">Woodpecker</option>
-            <option value="fast">Space Beeps</option>
-          </select>
-        </div>
-      </section>
-    </div>
+      <div class="grid-2">
+        <!-- Queue Events & Positioning -->
+        <section class="card">
+          <h2>Queue Events &amp; Bed Position</h2>
+          <div class="btn-grid">
+            <button id="btn-cmd-start" class="ctrl-btn primary" type="button">Slide In &amp; Start</button>
+            <button id="btn-cmd-pause" class="ctrl-btn danger" type="button">Pause / Slide Out</button>
+            <button id="btn-cmd-finish" class="ctrl-btn" type="button">Finish &amp; Sit Up</button>
+            <button id="btn-cmd-reset" class="ctrl-btn" type="button">Center Head &amp; View</button>
+          </div>
+          <div class="btn-grid">
+            <button class="ctrl-btn" data-nudge="0,0,0.12" type="button">Bed Forward</button>
+            <button class="ctrl-btn" data-nudge="0,0,-0.12" type="button">Bed Back</button>
+            <button class="ctrl-btn" data-nudge="-0.12,0,0" type="button">Nudge Left</button>
+            <button class="ctrl-btn" data-nudge="0.12,0,0" type="button">Nudge Right</button>
+            <button class="ctrl-btn" data-nudge="0,0.1,0" type="button">Higher (+10cm)</button>
+            <button class="ctrl-btn" data-nudge="0,-0.1,0" type="button">Lower (-10cm)</button>
+          </div>
+          <div class="setting-row">
+            <label for="cmd-sound">Trigger Sound:</label>
+            <select id="cmd-sound" class="ctrl-select">
+              <option value="">-- Pick Sound --</option>
+              <option value="off">Quiet</option>
+              <option value="idle">Gentle Fan</option>
+              <option value="knock">Knocking</option>
+              <option value="woodpecker">Woodpecker</option>
+              <option value="fast">Space Beeps</option>
+            </select>
+          </div>
+        </section>
 
-    <!-- Live MRI Settings -->
-    <section class="card">
-      <h2>Live MRI Settings</h2>
-      <div class="setting-row">
-        <label for="set-duration">Scan Duration</label>
-        <select id="set-duration" class="ctrl-select">
-          <option value="15">15 seconds</option>
-          <option value="25" selected>25 seconds</option>
-          <option value="45">45 seconds</option>
-        </select>
-      </div>
-      <div class="setting-row">
-        <label for="set-theme">Tunnel Theme</label>
-        <select id="set-theme" class="ctrl-select">
-          <option value="space" selected>Space Stars</option>
-          <option value="ocean">Calm Ocean</option>
-          <option value="cozy">Cozy Warm</option>
-        </select>
-      </div>
-      <div class="setting-row">
-        <label for="set-volume">Volume (<span id="set-vol-pct">50%</span>)</label>
-        <input id="set-volume" type="range" min="0" max="100" value="50">
-      </div>
-      <div class="setting-row">
-        <label for="set-headphones">Ear Protection (Softens Sound)</label>
-        <input id="set-headphones" type="checkbox">
-      </div>
-      <div class="setting-row">
-        <label for="set-autolie">Auto-Start When Lying Back</label>
-        <input id="set-autolie" type="checkbox" checked>
+        <!-- Live Settings -->
+        <section class="card">
+          <h2>Sim Settings</h2>
+          <div class="setting-row">
+            <label for="set-duration">Scan Duration</label>
+            <select id="set-duration" class="ctrl-select">
+              <option value="15">15 seconds</option>
+              <option value="25" selected>25 seconds</option>
+              <option value="45">45 seconds</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label for="set-theme">Tunnel Theme</label>
+            <select id="set-theme" class="ctrl-select">
+              <option value="space" selected>Space Stars</option>
+              <option value="ocean">Calm Ocean</option>
+              <option value="cozy">Cozy Warm</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label for="set-volume">Volume (<span id="set-vol-pct">50%</span>)</label>
+            <input id="set-volume" type="range" min="0" max="100" value="50">
+          </div>
+          <div class="setting-row">
+            <label for="set-headphones">Ear Protection (Softens Sound)</label>
+            <input id="set-headphones" type="checkbox">
+          </div>
+          <div class="setting-row">
+            <label for="set-autolie">Auto-Start When Lying Back</label>
+            <input id="set-autolie" type="checkbox" checked>
+          </div>
+        </section>
       </div>
     </section>
+
+    <footer>v2.1 • Multi-page controller</footer>
   </div>
 
-  <footer style="text-align:center;margin-top:18px;font-size:0.78rem;color:var(--muted);">
-    v2.0 • Bed center &amp; X/Z nudge
-  </footer>
-
   <script type="module">
-    import { ControllerHost, generateRoomCode, getSavedRoomCode, saveRoomCode, getSyncMode, saveSyncMode } from './js/remote-sync.js?v=16';
+    import { ControllerHost, generateRoomCode, getSavedRoomCode, saveRoomCode, getSyncMode, saveSyncMode } from './js/remote-sync.js?v=21';
+
+    const SIM_CATALOG = [
+      {
+        id: 'mri',
+        title: 'MRI Prep Sim',
+        category: 'Medical Prep',
+        desc: 'First-person MRI suite with motorized bed, realistic pulse sounds, and ceiling stillness feedback.',
+        url: 'https://rileytechstudio.github.io/mri-sim-webxr/'
+      }
+    ];
+
+    const pagePair = document.getElementById('page-pair');
+    const pageSims = document.getElementById('page-sims');
+    const pageControls = document.getElementById('page-controls');
+    const chipPair = document.getElementById('chip-pair');
+    const chipSims = document.getElementById('chip-sims');
+    const chipControls = document.getElementById('chip-controls');
 
     const roomCodeEl = document.getElementById('room-code');
     const connStatusEl = document.getElementById('conn-status');
-    const btnNewCode = document.getElementById('btn-new-code');
     const syncModeSelect = document.getElementById('sync-mode');
+    const simSearch = document.getElementById('sim-search');
+    const simCategory = document.getElementById('sim-category');
+    const simsPickerGrid = document.getElementById('sims-picker-grid');
 
     const telemPhase = document.getElementById('telem-phase');
     const telemStillness = document.getElementById('telem-stillness');
@@ -330,6 +462,15 @@
 
     let host = null;
 
+    function showPage(name) {
+      pagePair.classList.toggle('hidden', name !== 'pair');
+      pageSims.classList.toggle('hidden', name !== 'sims');
+      pageControls.classList.toggle('hidden', name !== 'controls');
+      chipPair.classList.toggle('active', name === 'pair');
+      chipSims.classList.toggle('active', name === 'sims');
+      chipControls.classList.toggle('active', name === 'controls');
+    }
+
     function currentSettings() {
       return {
         type: 'settings',
@@ -339,6 +480,32 @@
         headphones: setHeadphones.checked,
         autoLieBack: setAutolie.checked
       };
+    }
+
+    function renderSims() {
+      const q = simSearch.value.trim().toLowerCase();
+      const cat = simCategory.value;
+      const items = SIM_CATALOG.filter((s) => {
+        const matchCat = cat === 'All' || s.category === cat;
+        const matchQ = !q || s.title.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      simsPickerGrid.innerHTML = '';
+      items.forEach((sim) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sim-tile';
+        btn.innerHTML = `<span class="tag">${sim.category}</span><strong>${sim.title}</strong><span>${sim.desc}</span>`;
+        btn.addEventListener('click', () => {
+          const url = new URL(sim.url);
+          url.searchParams.set('room', roomCode);
+          url.searchParams.set('sync', syncMode);
+          host?.send({ type: 'navigate', url: url.toString() });
+          telemSim.textContent = `Sim: ${sim.title}`;
+          showPage('controls');
+        });
+        simsPickerGrid.appendChild(btn);
+      });
     }
 
     function startHost() {
@@ -365,27 +532,29 @@
       host.start();
     }
 
+    document.getElementById('btn-go-sims').addEventListener('click', () => showPage('sims'));
+    document.getElementById('btn-back-pair').addEventListener('click', () => showPage('pair'));
+    document.getElementById('btn-back-sims').addEventListener('click', () => showPage('sims'));
+    document.getElementById('btn-return-hub').addEventListener('click', () => {
+      host?.send({ type: 'navigate', url: 'https://rileytechstudio.github.io/xr-edu-hub/index.html' });
+      showPage('sims');
+    });
+
     syncModeSelect.addEventListener('change', () => {
       syncMode = syncModeSelect.value;
       saveSyncMode(syncMode);
       startHost();
     });
 
-    btnNewCode.addEventListener('click', () => {
+    document.getElementById('btn-new-code').addEventListener('click', () => {
       roomCode = generateRoomCode();
       saveRoomCode(roomCode);
       roomCodeEl.textContent = roomCode;
       startHost();
     });
 
-    document.querySelectorAll('[data-launch]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const url = new URL(btn.dataset.launch);
-        url.searchParams.set('room', roomCode);
-        url.searchParams.set('sync', syncMode);
-        host?.send({ type: 'navigate', url: url.toString() });
-      });
-    });
+    simSearch.addEventListener('input', renderSims);
+    simCategory.addEventListener('change', renderSims);
 
     document.getElementById('btn-cmd-start').addEventListener('click', () => host?.send({ type: 'action', action: 'start' }));
     document.getElementById('btn-cmd-pause').addEventListener('click', () => host?.send({ type: 'action', action: 'pause' }));
@@ -413,6 +582,7 @@
       host?.send(currentSettings());
     });
 
+    renderSims();
     startHost();
   </script>
 </body>
