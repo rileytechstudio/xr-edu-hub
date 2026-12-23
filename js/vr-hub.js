@@ -215,7 +215,7 @@ export class BeatSaberVRHub {
     this.stagingSign.position.set(0, 1.5, -2.4);
     this.stagingSign.visible = false;
     this.scene.add(this.stagingSign);
-    this.setStagingStatus('Paired with iPad', 'Waiting for your specialist to start...');
+    this.setStagingStatus('Paired with iPad (v1.4)', 'Waiting for your specialist to start...');
   }
 
   setStagingOnly(enabled) {

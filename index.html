@@ -236,6 +236,7 @@
   <nav class="portal-bar" aria-label="Navigation">
     <a href="https://rileytechstudio.github.io/" class="portal-btn">Main Portal</a>
     <div class="bar-right">
+      <button id="btn-refresh-app" class="portal-btn" type="button" title="Clear cache and pull latest update">v1.4 • Refresh</button>
       <button id="btn-switch-mode" class="portal-btn hidden" type="button">Change Mode</button>
       <button id="btn-install" class="portal-btn install-btn hidden" type="button">Install App</button>
       <button id="btn-enter-vr" class="portal-btn vr-btn hidden" type="button">Enter VR</button>
@@ -300,8 +301,8 @@
   </main>
 
   <script type="module">
-    import { BeatSaberVRHub } from './js/vr-hub.js';
-    import { HeadsetClient, getSavedRoomCode, saveRoomCode, getSyncMode } from './js/remote-sync.js';
+    import { BeatSaberVRHub } from './js/vr-hub.js?v=14';
+    import { HeadsetClient, getSavedRoomCode, saveRoomCode, getSyncMode } from './js/remote-sync.js?v=14';
 
     const hubCanvas = document.getElementById('hub-canvas');
     const ipadChoices = document.getElementById('ipad-choices');
@@ -311,6 +312,7 @@
     const hubSubtitle = document.getElementById('hub-subtitle');
 
     const btnSwitchMode = document.getElementById('btn-switch-mode');
+    const btnRefreshApp = document.getElementById('btn-refresh-app');
     const btnEnterVR = document.getElementById('btn-enter-vr');
     const btnInstall = document.getElementById('btn-install');
     const inputRoomCode = document.getElementById('input-room-code');
@@ -495,6 +497,18 @@
     btnSwitchMode.addEventListener('click', () => {
       btnEnterVR.classList.add('hidden');
       showSection(isQuest ? questChoices : ipadChoices);
+    });
+
+    btnRefreshApp.addEventListener('click', async () => {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
+      window.location.reload(true);
     });
 
     btnConnectEnterVR.addEventListener('click', async () => {
