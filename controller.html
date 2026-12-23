@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CCLS XR Controller">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <title>CCLS iPad Controller — XR Hub</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #141c30;
+      --border: rgba(255, 255, 255, 0.14);
+      --accent: #38bdf8;
+      --success: #06d6a0;
+      --warm: #ffb703;
+      --danger: #ef476f;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+    }
+
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .top-bar h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .pill-link {
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .pair-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .room-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      color: var(--success);
+    }
+
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+    }
+
+    .status-badge.connected {
+      background: rgba(6, 214, 160, 0.2);
+      color: var(--success);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+    }
+
+    .ctrl-btn, .ctrl-select {
+      font-family: var(--font);
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .ctrl-btn:active { transform: scale(0.97); }
+    .ctrl-btn.primary { background: var(--success); color: #06131c; border-color: transparent; }
+    .ctrl-btn.danger { background: var(--danger); color: #fff; border-color: transparent; }
+    .ctrl-btn.accent { background: #2563eb; color: #fff; border-color: transparent; }
+
+    .ctrl-select { background: #1d2945; }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.92rem;
+    }
+
+    .setting-row input[type="range"] { width: 140px; accent-color: var(--accent); }
+    .setting-row input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--success); }
+
+    .meter-track {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--success);
+      transition: width 0.2s linear;
+    }
+
+    .telem-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top-bar">
+      <h1>CCLS iPad Controller</h1>
+      <a href="./index.html" class="pill-link">Back to XR Hub</a>
+    </header>
+
+    <!-- Pairing Card -->
+    <section class="card">
+      <h2>Headset Pairing</h2>
+      <div class="pair-row">
+        <div>
+          <div style="font-size: 0.8rem; color: var(--muted);">Enter this code on the Meta Quest XR Hub:</div>
+          <div id="room-code" class="room-code">----</div>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <span id="conn-status" class="status-badge">Initializing...</span>
+          <select id="sync-mode" class="ctrl-select" aria-label="Connection Mode">
+            <option value="auto">Auto (Local P2P -> Cloud VM)</option>
+            <option value="cloud">Cloud VM Relay Only</option>
+          </select>
+          <button id="btn-new-code" class="ctrl-btn" type="button">New Code</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Headset Telemetry -->
+    <section class="card">
+      <h2>Live Headset Progress</h2>
+      <div class="telem-meta">
+        <strong id="telem-phase" style="color: var(--text);">Not in a sim yet</strong>
+        <span id="telem-stillness">--</span>
+      </div>
+      <div class="meter-track">
+        <div id="telem-bar" class="meter-fill"></div>
+      </div>
+      <div class="telem-meta">
+        <span id="telem-sim">Sim: --</span>
+        <span id="telem-timer">--</span>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <!-- Launch / Switch XR Sim on Headset -->
+      <section class="card">
+        <h2>Launch XR Sim on Headset</h2>
+        <div class="btn-grid">
+          <button class="ctrl-btn accent" data-launch="https://rileytechstudio.github.io/mri-sim-webxr/" type="button">MRI Prep Sim</button>
+          <button class="ctrl-btn" data-launch="https://rileytechstudio.github.io/xr-edu-hub/index.html" type="button">Return to XR Hub</button>
+        </div>
+      </section>
+
+      <!-- Queue Events in MRI Sim -->
+      <section class="card">
+        <h2>Queue MRI Sim Events</h2>
+        <div class="btn-grid">
+          <button id="btn-cmd-start" class="ctrl-btn primary" type="button">Slide In &amp; Start</button>
+          <button id="btn-cmd-pause" class="ctrl-btn danger" type="button">Pause / Slide Out</button>
+          <button id="btn-cmd-finish" class="ctrl-btn" type="button">Finish &amp; Sit Up</button>
+          <button id="btn-cmd-reset" class="ctrl-btn" type="button">Reset Headset View</button>
+        </div>
+        <div class="setting-row" style="margin-top: 4px;">
+          <label for="cmd-sound">Trigger Sound:</label>
+          <select id="cmd-sound" class="ctrl-select">
+            <option value="">-- Pick Sound --</option>
+            <option value="off">Quiet</option>
+            <option value="idle">Gentle Fan</option>
+            <option value="knock">Knocking</option>
+            <option value="woodpecker">Woodpecker</option>
+            <option value="fast">Space Beeps</option>
+          </select>
+        </div>
+      </section>
+    </div>
+
+    <!-- Live MRI Settings -->
+    <section class="card">
+      <h2>Live MRI Settings</h2>
+      <div class="setting-row">
+        <label for="set-duration">Scan Duration</label>
+        <select id="set-duration" class="ctrl-select">
+          <option value="15">15 seconds</option>
+          <option value="25" selected>25 seconds</option>
+          <option value="45">45 seconds</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label for="set-theme">Tunnel Theme</label>
+        <select id="set-theme" class="ctrl-select">
+          <option value="space" selected>Space Stars</option>
+          <option value="ocean">Calm Ocean</option>
+          <option value="cozy">Cozy Warm</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label for="set-volume">Volume (<span id="set-vol-pct">50%</span>)</label>
+        <input id="set-volume" type="range" min="0" max="100" value="50">
+      </div>
+      <div class="setting-row">
+        <label for="set-headphones">Ear Protection (Softens Sound)</label>
+        <input id="set-headphones" type="checkbox">
+      </div>
+      <div class="setting-row">
+        <label for="set-autolie">Auto-Start When Lying Back</label>
+        <input id="set-autolie" type="checkbox" checked>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { ControllerHost, generateRoomCode, getSavedRoomCode, saveRoomCode, getSyncMode, saveSyncMode } from './js/remote-sync.js';
+
+    const roomCodeEl = document.getElementById('room-code');
+    const connStatusEl = document.getElementById('conn-status');
+    const btnNewCode = document.getElementById('btn-new-code');
+    const syncModeSelect = document.getElementById('sync-mode');
+
+    const telemPhase = document.getElementById('telem-phase');
+    const telemStillness = document.getElementById('telem-stillness');
+    const telemBar = document.getElementById('telem-bar');
+    const telemSim = document.getElementById('telem-sim');
+    const telemTimer = document.getElementById('telem-timer');
+
+    const setDuration = document.getElementById('set-duration');
+    const setTheme = document.getElementById('set-theme');
+    const setVolume = document.getElementById('set-volume');
+    const setVolPct = document.getElementById('set-vol-pct');
+    const setHeadphones = document.getElementById('set-headphones');
+    const setAutolie = document.getElementById('set-autolie');
+    const cmdSound = document.getElementById('cmd-sound');
+
+    let roomCode = getSavedRoomCode() || generateRoomCode();
+    saveRoomCode(roomCode);
+    roomCodeEl.textContent = roomCode;
+
+    let syncMode = getSyncMode();
+    syncModeSelect.value = syncMode;
+
+    let host = null;
+
+    function currentSettings() {
+      return {
+        type: 'settings',
+        scanDuration: Number(setDuration.value),
+        theme: setTheme.value,
+        volume: Number(setVolume.value),
+        headphones: setHeadphones.checked,
+        autoLieBack: setAutolie.checked
+      };
+    }
+
+    function startHost() {
+      if (host) host.stop();
+      host = new ControllerHost(roomCode, {
+        mode: syncMode,
+        onStatus: (kind, text) => {
+          connStatusEl.textContent = text;
+          connStatusEl.classList.toggle('connected', kind === 'connected');
+          if (kind === 'connected') {
+            host.send(currentSettings());
+          }
+        },
+        onTelemetry: (t) => {
+          telemSim.textContent = `Sim: ${t.sim || 'MRI Explorer'}`;
+          telemPhase.textContent = t.phaseLabel || t.phase || '--';
+          telemStillness.textContent = t.stillness || '--';
+          const pct = Math.round((t.progress || 0) * 100);
+          telemBar.style.width = `${pct}%`;
+          telemBar.style.background = t.wiggling ? 'var(--warm)' : 'var(--success)';
+          telemTimer.textContent = t.remaining != null ? `${t.remaining}s left` : '--';
+        }
+      });
+      host.start();
+    }
+
+    syncModeSelect.addEventListener('change', () => {
+      syncMode = syncModeSelect.value;
+      saveSyncMode(syncMode);
+      startHost();
+    });
+
+    btnNewCode.addEventListener('click', () => {
+      roomCode = generateRoomCode();
+      saveRoomCode(roomCode);
+      roomCodeEl.textContent = roomCode;
+      startHost();
+    });
+
+    document.querySelectorAll('[data-launch]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const url = new URL(btn.dataset.launch);
+        url.searchParams.set('room', roomCode);
+        url.searchParams.set('sync', syncMode);
+        host?.send({ type: 'navigate', url: url.toString() });
+      });
+    });
+
+    document.getElementById('btn-cmd-start').addEventListener('click', () => host?.send({ type: 'action', action: 'start' }));
+    document.getElementById('btn-cmd-pause').addEventListener('click', () => host?.send({ type: 'action', action: 'pause' }));
+    document.getElementById('btn-cmd-finish').addEventListener('click', () => host?.send({ type: 'action', action: 'finish' }));
+    document.getElementById('btn-cmd-reset').addEventListener('click', () => host?.send({ type: 'action', action: 'resetView' }));
+
+    cmdSound.addEventListener('change', () => {
+      if (!cmdSound.value) return;
+      host?.send({ type: 'sound', mode: cmdSound.value });
+    });
+
+    [setDuration, setTheme, setVolume, setHeadphones, setAutolie].forEach((el) => {
+      el.addEventListener('change', () => host?.send(currentSettings()));
+    });
+
+    setVolume.addEventListener('input', () => {
+      setVolPct.textContent = `${setVolume.value}%`;
+      host?.send(currentSettings());
+    });
+
+    startHost();
+  </script>
+</body>
+</html>

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="XR EDU Hub">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f0c1b">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <title>XR EDU Hub — Riley Tech Studio</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-color: #0f0c1b;
+      --card-radius: 20px;
+      --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 0%, #2b1754 0%, #0f0c1b 70%);
+      font-family: var(--font-family);
+      color: #ffffff;
+      padding: calc(4.25rem + var(--safe-top)) 1rem calc(2.5rem + var(--safe-bottom));
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    #hub-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+    }
+
+    .portal-bar {
+      position: fixed;
+      top: calc(12px + var(--safe-top));
+      left: 12px;
+      right: 12px;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .portal-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1rem;
+      border-radius: 50px;
+      background: rgba(15, 12, 27, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      text-decoration: none;
+      font-family: var(--font-family);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+
+    .portal-btn.install-btn { background: #06d6a0; color: #06131c; border-color: transparent; }
+    .portal-btn.vr-btn { background: linear-gradient(135deg, #2563eb, #7c3aed); border-color: rgba(255, 255, 255, 0.35); }
+
+    .header {
+      text-align: center;
+      margin: 0 auto 1.75rem;
+      max-width: 720px;
+    }
+
+    .header-badge {
+      display: inline-block;
+      padding: 0.35rem 0.85rem;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #fbbf24;
+      margin-bottom: 0.5rem;
+    }
+
+    .header h1 {
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, #ffffff 0%, #fde68a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header p { font-size: 0.95rem; color: #a89bc9; margin-top: 0.4rem; line-height: 1.45; }
+
+    /* Role / Entry Choice Cards */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      max-width: 760px;
+      margin: 0 auto 2rem;
+    }
+
+    .choice-card {
+      padding: 1.5rem;
+      border-radius: var(--card-radius);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      text-align: left;
+      cursor: pointer;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: transform 0.14s ease, border-color 0.15s ease;
+    }
+
+    .choice-card:active { transform: scale(0.97); }
+    .choice-card.primary {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.32), rgba(20, 184, 166, 0.22));
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+    .choice-card.controller {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(37, 99, 235, 0.25));
+      border-color: rgba(167, 139, 250, 0.55);
+    }
+
+    .choice-card h2 { font-size: 1.25rem; font-weight: 800; }
+    .choice-card p { font-size: 0.88rem; color: rgba(255, 255, 255, 0.8); line-height: 1.4; }
+
+    /* Pair Input Panel (Quest) */
+    .pair-panel {
+      max-width: 440px;
+      margin: 0 auto 2rem;
+      padding: 1.4rem;
+      border-radius: var(--card-radius);
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .pair-panel input {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.8rem;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 0.25em;
+      padding: 0.6rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: #0b1120;
+      color: #06d6a0;
+      width: 180px;
+      margin: 0 auto;
+    }
+
+    .action-btn {
+      padding: 0.85rem 1.4rem;
+      border-radius: 999px;
+      border: none;
+      background: #06d6a0;
+      color: #06131c;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+
+    /* Sims Grid */
+    .sims-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .sim-card {
+      text-decoration: none;
+      border-radius: var(--card-radius);
+      display: flex;
+      align-items: center;
+      padding: 1.25rem;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.35) 0%, rgba(20, 184, 166, 0.2) 100%);
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-icon {
+      width: 58px;
+      height: 58px;
+      min-width: 58px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 1rem;
+    }
+
+    .card-icon svg { width: 32px; height: 32px; stroke: #fff; fill: none; stroke-width: 2.2; }
+    .card-content { flex: 1; }
+    .card-title { font-size: 1.15rem; font-weight: 800; color: #fff; }
+    .card-desc { font-size: 0.85rem; color: rgba(255, 255, 255, 0.8); margin-top: 0.2rem; }
+  </style>
+</head>
+<body>
+
+  <div id="hub-canvas" class="hidden"></div>
+
+  <nav class="portal-bar" aria-label="Navigation">
+    <a href="https://rileytechstudio.github.io/" class="portal-btn">Main Portal</a>
+    <div class="bar-right">
+      <button id="btn-switch-mode" class="portal-btn hidden" type="button">Change Mode</button>
+      <button id="btn-install" class="portal-btn install-btn hidden" type="button">Install App</button>
+      <button id="btn-enter-vr" class="portal-btn vr-btn hidden" type="button">Enter VR</button>
+    </div>
+  </nav>
+
+  <header class="header">
+    <div class="header-badge">Riley Tech Studio</div>
+    <h1>XR EDU Hub</h1>
+    <p id="hub-subtitle">Pediatric WebXR medical prep experiences for Meta Quest and iPad</p>
+  </header>
+
+  <!-- iPad / Tablet / Desktop Entry Choice -->
+  <section id="ipad-choices" class="choice-grid hidden">
+    <button id="btn-play-local" class="choice-card primary" type="button">
+      <h2>Play Sims on This Device</h2>
+      <p>Open and run MRI Prep Sim directly on this iPad or tablet.</p>
+    </button>
+    <a href="./controller.html" class="choice-card controller">
+      <h2>CCLS Controller Mode</h2>
+      <p>Pair with a Meta Quest headset to launch sims, adjust settings, and watch live progress.</p>
+    </a>
+  </section>
+
+  <!-- Meta Quest Entry Choice -->
+  <section id="quest-choices" class="choice-grid hidden">
+    <button id="btn-quest-pair" class="choice-card controller" type="button">
+      <h2>Pair with iPad</h2>
+      <p>Enter a neutral VR staging space controlled by the specialist's iPad.</p>
+    </button>
+    <button id="btn-quest-headless" class="choice-card primary" type="button">
+      <h2>Continue Headless</h2>
+      <p>Browse and launch XR experiences directly on this headset without an iPad.</p>
+    </button>
+  </section>
+
+  <!-- Quest Pair Code Prompt -->
+  <section id="pair-panel" class="pair-panel hidden">
+    <h2>Pair with iPad Controller</h2>
+    <p style="font-size: 0.88rem; color: #94a3b8;">Enter the 4-digit Room Code shown on the iPad:</p>
+    <input id="input-room-code" type="text" inputmode="numeric" maxlength="4" placeholder="1234" aria-label="4-digit room code">
+    <button id="btn-connect-enter-vr" class="action-btn" type="button">Connect &amp; Enter VR Staging</button>
+    <span id="pair-status" style="font-size: 0.82rem; color: #cbd5e1;"></span>
+  </section>
+
+  <!-- Sim Selection Screen (Shown for iPad "Play Sims" or Quest "Continue Headless") -->
+  <main id="sims-grid" class="sims-grid hidden">
+    <a href="https://rileytechstudio.github.io/mri-sim-webxr/" class="sim-card" data-sim-link>
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="11" r="7" />
+          <circle cx="12" cy="11" r="3" />
+          <path d="M5 18h14" />
+          <path d="M9 14v4M15 14v4" />
+        </svg>
+      </div>
+      <div class="card-content">
+        <div class="card-title">MRI Prep Sim</div>
+        <div class="card-desc">First-person MRI room, sounds, and stillness practice</div>
+      </div>
+    </a>
+  </main>
+
+  <script type="module">
+    import { BeatSaberVRHub } from './js/vr-hub.js';
+    import { HeadsetClient, getSavedRoomCode, saveRoomCode, getSyncMode } from './js/remote-sync.js';
+
+    const hubCanvas = document.getElementById('hub-canvas');
+    const ipadChoices = document.getElementById('ipad-choices');
+    const questChoices = document.getElementById('quest-choices');
+    const pairPanel = document.getElementById('pair-panel');
+    const simsGrid = document.getElementById('sims-grid');
+    const hubSubtitle = document.getElementById('hub-subtitle');
+
+    const btnSwitchMode = document.getElementById('btn-switch-mode');
+    const btnEnterVR = document.getElementById('btn-enter-vr');
+    const btnInstall = document.getElementById('btn-install');
+    const inputRoomCode = document.getElementById('input-room-code');
+    const btnConnectEnterVR = document.getElementById('btn-connect-enter-vr');
+    const pairStatus = document.getElementById('pair-status');
+
+    let isQuest = false;
+    let vrSession = null;
+    let hub = null;
+    let activeRoom = getSavedRoomCode();
+    let headsetClient = null;
+
+    function buildLaunchUrl(rawUrl) {
+      if (!activeRoom) return rawUrl;
+      const u = new URL(rawUrl, window.location.href);
+      u.searchParams.set('room', activeRoom);
+      u.searchParams.set('sync', getSyncMode());
+      return u.toString();
+    }
+
+    function showSection(section) {
+      [ipadChoices, questChoices, pairPanel, simsGrid].forEach((el) => el.classList.add('hidden'));
+      section.classList.remove('hidden');
+      btnSwitchMode.classList.toggle('hidden', section === ipadChoices || section === questChoices);
+    }
+
+    function connectToRoom(code) {
+      if (!/^\d{4}$/.test(code)) return;
+      activeRoom = code;
+      saveRoomCode(code);
+      if (headsetClient) headsetClient.stop();
+      headsetClient = new HeadsetClient(code, {
+        mode: getSyncMode(),
+        onStatus: (kind, text) => {
+          pairStatus.textContent = text;
+          if (hub) {
+            hub.setStagingStatus(
+              kind === 'connected' ? `Paired with iPad (${code})` : `Connecting (${code})...`,
+              kind === 'connected' ? 'Waiting for specialist to launch a sim...' : text
+            );
+          }
+        },
+        onCommand: async (msg) => {
+          if (msg.type === 'navigate' && msg.url) {
+            if (vrSession) {
+              try { await vrSession.end(); } catch (_) {}
+            }
+            window.location.href = msg.url;
+          }
+        }
+      });
+      headsetClient.start();
+    }
+
+    async function launchVR(stagingOnly) {
+      if (!hub) {
+        hubCanvas.classList.remove('hidden');
+        hub = new BeatSaberVRHub(hubCanvas, {
+          onLaunchApp: async (app) => {
+            if (vrSession) {
+              try { await vrSession.end(); } catch (_) {}
+            }
+            window.location.href = buildLaunchUrl(app.url);
+          },
+          onVRChange: (inVR) => {
+            hubCanvas.classList.toggle('hidden', !inVR);
+          }
+        });
+      }
+      hub.setStagingOnly(stagingOnly);
+      hubCanvas.classList.remove('hidden');
+      vrSession = await navigator.xr.requestSession('immersive-vr', {
+        optionalFeatures: ['local-floor', 'bounded-floor']
+      });
+      vrSession.addEventListener('end', () => {
+        vrSession = null;
+        hubCanvas.classList.add('hidden');
+      });
+      await hub.renderer.xr.setSession(vrSession);
+    }
+
+    // Device detection: Meta Quest (immersive-vr) vs iPad/Tablet/Desktop
+    async function initDeviceFlow() {
+      if ('xr' in navigator) {
+        try {
+          isQuest = await navigator.xr.isSessionSupported('immersive-vr');
+        } catch (_) {}
+      }
+
+      if (isQuest) {
+        hubSubtitle.textContent = 'Meta Quest detected — pair with an iPad or continue standalone';
+        if (activeRoom) {
+          inputRoomCode.value = activeRoom;
+          connectToRoom(activeRoom);
+          showSection(pairPanel);
+        } else {
+          showSection(questChoices);
+        }
+      } else {
+        showSection(ipadChoices);
+      }
+    }
+
+    document.getElementById('btn-play-local').addEventListener('click', () => {
+      hubSubtitle.textContent = 'Select an experience to run on this device';
+      showSection(simsGrid);
+    });
+
+    document.getElementById('btn-quest-pair').addEventListener('click', () => {
+      if (activeRoom) inputRoomCode.value = activeRoom;
+      showSection(pairPanel);
+    });
+
+    document.getElementById('btn-quest-headless').addEventListener('click', () => {
+      hubSubtitle.textContent = 'Standalone mode — select an experience or enter VR menu';
+      btnEnterVR.classList.remove('hidden');
+      showSection(simsGrid);
+    });
+
+    btnSwitchMode.addEventListener('click', () => {
+      btnEnterVR.classList.add('hidden');
+      showSection(isQuest ? questChoices : ipadChoices);
+    });
+
+    btnConnectEnterVR.addEventListener('click', async () => {
+      const code = inputRoomCode.value.trim();
+      if (!/^\d{4}$/.test(code)) {
+        pairStatus.textContent = 'Please enter a valid 4-digit code.';
+        return;
+      }
+      connectToRoom(code);
+      if (isQuest) {
+        await launchVR(true);
+      }
+    });
+
+    btnEnterVR.addEventListener('click', () => launchVR(false));
+
+    // Auto-updating PWA Service Worker registration
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      btnInstall.classList.remove('hidden');
+    });
+
+    btnInstall.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      btnInstall.classList.add('hidden');
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+        reg.update().catch(() => {});
+      }).catch(() => {});
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!vrSession) window.location.reload();
+      });
+    }
+
+    initDeviceFlow();
+  </script>
+</body>
+</html>

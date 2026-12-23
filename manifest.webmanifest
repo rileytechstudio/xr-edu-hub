@@ -1,0 +1,25 @@
+{
+  "name": "Riley Tech Studio — XR & Games Hub",
+  "short_name": "XR Hub",
+  "description": "WebXR medical prep sims and pediatric arcade games for Meta Quest and iPad.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f0c1b",
+  "theme_color": "#0f0c1b",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
