@@ -346,6 +346,7 @@
         return true;
       } catch (err) {
         console.warn('In-VR sim launch failed, falling back to navigation:', err);
+        headsetClient?.sendTelemetry({ sim: 'XR Hub', phaseLabel: 'Launch Error', stillness: err.message });
         hub.resumeLoop();
         return false;
       }
