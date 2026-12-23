@@ -76,40 +76,39 @@ export class BeatSaberVRHub {
     const hemi = new THREE.HemisphereLight(0x818cf8, 0x0f172a, 0.9);
     this.scene.add(hemi);
 
-    // Beat-Saber-style glowing horizon grid
-    const grid = new THREE.GridHelper(36, 36, 0x38bdf8, 0x1e1b4b);
+    // Clean horizon grid floor
+    const grid = new THREE.GridHelper(40, 40, 0x38bdf8, 0x1e1b4b);
     grid.position.y = 0;
     this.scene.add(grid);
 
-    // Glowing walkway runway
-    const runway = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.8, 16),
-      new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.85 })
-    );
-    runway.rotation.x = -Math.PI / 2;
-    runway.position.set(0, 0.01, -4);
-    this.scene.add(runway);
+    // 360-degree Rainbow Bamboo Forest of slender glowing vertical pillars
+    const rainbow = [0x38bdf8, 0x34d399, 0xa3e635, 0xfacc15, 0xfb923c, 0xf472b6, 0xa78bfa];
+    const ringGeo = new THREE.TorusGeometry(0.11, 0.015, 6, 16);
 
-    // Neon side rails
-    [-0.92, 0.92].forEach((x, idx) => {
-      const rail = new THREE.Mesh(
-        new THREE.BoxGeometry(0.04, 0.03, 16),
-        new THREE.MeshBasicMaterial({ color: idx === 0 ? 0x38bdf8 : 0xf43f5e })
-      );
-      rail.position.set(x, 0.02, -4);
-      this.scene.add(rail);
-    });
+    for (let i = 0; i < 48; i++) {
+      const angle = (i / 48) * Math.PI * 2 + (i % 3) * 0.08;
+      const radius = 4.2 + (i % 5) * 1.9 + ((i * 7) % 10) * 0.15;
+      const height = 4.5 + ((i * 13) % 7) * 1.1;
+      const color = rainbow[i % rainbow.length];
 
-    // Distant light pillars
-    const pillarGeo = new THREE.BoxGeometry(0.18, 10, 0.18);
-    [-4.5, 4.5, -7, 7].forEach((x, i) => {
-      const p = new THREE.Mesh(
-        pillarGeo,
-        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x38bdf8 : 0xf43f5e, transparent: true, opacity: 0.45 })
+      const stalk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.075, 0.095, height, 10),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.48 })
       );
-      p.position.set(x, 5, -7 - i * 1.5);
-      this.scene.add(p);
-    });
+      stalk.position.set(Math.cos(angle) * radius, height / 2, Math.sin(angle) * radius);
+      this.scene.add(stalk);
+
+      // Subtle bamboo node rings along each stalk
+      for (let y = 1.2; y < height - 0.5; y += 1.4) {
+        const node = new THREE.Mesh(
+          ringGeo,
+          new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.65 })
+        );
+        node.rotation.x = Math.PI / 2;
+        node.position.set(stalk.position.x, y, stalk.position.z);
+        this.scene.add(node);
+      }
+    }
 
     // Drifting ambient stars
     const starGeo = new THREE.BufferGeometry();
