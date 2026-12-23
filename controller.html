@@ -181,7 +181,7 @@
 <body>
   <div class="wrap">
     <header class="top-bar">
-      <h1>CCLS iPad Controller <small style="font-size:0.75rem;color:var(--accent);">v1.4</small></h1>
+      <h1>CCLS iPad Controller <small style="font-size:0.75rem;color:var(--accent);">v1.6</small></h1>
       <a href="./index.html" class="pill-link">Back to XR Hub</a>
     </header>
 
@@ -287,8 +287,12 @@
     </section>
   </div>
 
+  <footer style="text-align:center;margin-top:18px;font-size:0.78rem;color:var(--muted);">
+    v1.6 • Smooth VR return
+  </footer>
+
   <script type="module">
-    import { ControllerHost, generateRoomCode, getSavedRoomCode, saveRoomCode, getSyncMode, saveSyncMode } from './js/remote-sync.js';
+    import { ControllerHost, generateRoomCode, getSavedRoomCode, saveRoomCode, getSyncMode, saveSyncMode } from './js/remote-sync.js?v=16';
 
     const roomCodeEl = document.getElementById('room-code');
     const connStatusEl = document.getElementById('conn-status');

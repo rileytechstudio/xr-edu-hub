@@ -236,7 +236,7 @@
   <nav class="portal-bar" aria-label="Navigation">
     <a href="https://rileytechstudio.github.io/" class="portal-btn">Main Portal</a>
     <div class="bar-right">
-      <button id="btn-refresh-app" class="portal-btn" type="button" title="Clear cache and pull latest update">v1.5 • Refresh</button>
+      <button id="btn-refresh-app" class="portal-btn" type="button" title="Clear cache and pull latest update">v1.6 • Refresh</button>
       <button id="btn-switch-mode" class="portal-btn hidden" type="button">Change Mode</button>
       <button id="btn-install" class="portal-btn install-btn hidden" type="button">Install App</button>
       <button id="btn-enter-vr" class="portal-btn vr-btn hidden" type="button">Enter VR</button>
@@ -300,9 +300,13 @@
     </a>
   </main>
 
+  <footer id="version-blurb" style="text-align:center;margin-top:2rem;font-size:0.78rem;color:#94a3b8;">
+    v1.6 • Smooth VR return
+  </footer>
+
   <script type="module">
-    import { BeatSaberVRHub } from './js/vr-hub.js?v=15';
-    import { HeadsetClient, getSavedRoomCode, saveRoomCode, getSyncMode } from './js/remote-sync.js?v=15';
+    import { BeatSaberVRHub } from './js/vr-hub.js?v=16';
+    import { HeadsetClient, getSavedRoomCode, saveRoomCode, getSyncMode } from './js/remote-sync.js?v=16';
 
     const hubCanvas = document.getElementById('hub-canvas');
     const ipadChoices = document.getElementById('ipad-choices');
@@ -336,7 +340,7 @@
           activeSimRunner = null;
         }
         hub.pauseLoop();
-        const { mountMRISimInSession } = await import('https://rileytechstudio.github.io/mri-sim-webxr/js/mri-sim-runner.js?v=27');
+        const { mountMRISimInSession } = await import('https://rileytechstudio.github.io/mri-sim-webxr/js/mri-sim-runner.js?v=28');
         activeSimRunner = mountMRISimInSession({
           container: hubCanvas,
           renderer: hub.renderer,
@@ -358,11 +362,12 @@
 
     async function returnToVRHubStaging() {
       if (activeSimRunner) {
-        await activeSimRunner.fadeOut?.();
+        try { await activeSimRunner.fadeOut?.(); } catch (_) {}
         activeSimRunner.dispose();
         activeSimRunner = null;
       }
       if (hub && vrSession) {
+        hub.setStagingOnly(Boolean(activeRoom));
         hub.resumeLoop();
         hub.fadeTo(0);
       }
